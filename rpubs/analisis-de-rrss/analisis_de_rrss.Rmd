@@ -1,0 +1,331 @@
+---
+title: "Análisis de Redes Sociales e Impacto en Compras"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# Esto oculta el código, los mensajes y las advertencias en todo el archivo
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+```
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+library(readxl)
+library(modeest)
+
+
+df <- read.csv2("/Users/lukas/Downloads/informeLou(in).csv", fileEncoding = "UTF-8")
+head(df)
+
+```
+# 1. nRRSS
+```{r}
+df %>% select(nRRSS.) %>%summary()
+df %>% ggplot(aes(x=nRRSS.)) +geom_density() + theme_minimal()
+```
+
+```{r}
+# 1. Varianza de una columna específica
+varianza <- var(df$nRRSS., na.rm = TRUE)
+
+# 2. Desviación Estándar de una columna específica
+desviacion_estandar <- sd(df$nRRSS., na.rm = TRUE)
+
+# 3. Coeficiente de Variación (%)
+# Recuerda usar la misma columna en ambas funciones
+cv <- (sd(df$nRRSS., na.rm = TRUE) / mean(df$nRRSS., na.rm = TRUE)) * 100
+
+# Ver los resultados
+print(paste("Varianza:", varianza))
+print(paste("Desviación Estándar:", desviacion_estandar))
+print(paste("Coeficiente de Variación (%):", cv))
+```
+
+# 2. Horas RRSS
+
+```{r}
+df %>% select(HorasRRSS.) %>%summary()
+df %>% ggplot(aes(x=HorasRRSS.)) +geom_density() + theme_minimal()
+```
+```{r}
+# 1. Varianza de una columna específica
+varianza <- var(df$HorasRRSS., na.rm = TRUE)
+
+# 2. Desviación Estándar de una columna específica
+desviacion_estandar <- sd(df$HorasRRSS., na.rm = TRUE)
+
+# 3. Coeficiente de Variación (%)
+# Recuerda usar la misma columna en ambas funciones
+cv <- (sd(df$HorasRRSS., na.rm = TRUE) / mean(df$HorasRRSS., na.rm = TRUE)) * 100
+
+# Ver los resultados
+print(paste("Varianza:", varianza))
+print(paste("Desviación Estándar:", desviacion_estandar))
+print(paste("Coeficiente de Variación (%):", cv))
+```
+
+# 3.Compra RRSS
+
+```{r}
+df %>%count(CompraRRSS)
+df %>% ggplot(aes(x=CompraRRSS)) +geom_bar() + theme_minimal()
+```
+
+# 4. InfluenciaRRSS
+
+```{r}
+df %>%count(RRSSinfluyecompra)
+df %>% ggplot(aes(x=RRSSinfluyecompra)) +geom_bar() + theme_minimal()
+```
+
+# 5. ContenidoMotivaCompra
+
+```{r}
+df %>%count(ContenidoMotivaCompra)
+df %>% ggplot(aes(x=ContenidoMotivaCompra)) +geom_bar() + theme_minimal()
+```
+
+# 6. FactorRealizarCompra
+
+```{r}
+df %>%count(FactorRealizarCompra)
+df %>% ggplot(aes(x=FactorRealizarCompra)) +geom_bar() + theme_minimal()
+```
+
+# 7. CuantoCompraUltimos 3 meses
+
+```{r}
+df %>%count(CuantaComprasUltimo3Mes)
+df %>% ggplot(aes(x=CuantaComprasUltimo3Mes)) +geom_bar() + theme_minimal()
+```
+
+# 8. QueProdHasComprado
+
+```{r}
+df %>%count(QueProdHasComprado)
+df %>% ggplot(aes(x=QueProdHasComprado)) +geom_bar() + theme_minimal()
+```
+
+# 8. InfluyeRRSSenCompra
+
+```{r}
+df %>%count(InfluyeRRSSenCompra)
+df %>% ggplot(aes(x=InfluyeRRSSenCompra)) +geom_bar() + theme_minimal()
+
+```
+# 9. ConfianzaRecomendacionRRSS
+
+```{r}
+df %>%count(CofianzaRecomendacionRRSS)
+df %>% ggplot(aes(x=CofianzaRecomendacionRRSS)) +geom_bar() + theme_minimal()
+```
+
+# 10. HasInteractuadoRRSS
+
+```{r}
+df %>%count(HasInteractuadoRRSS)
+df %>% ggplot(aes(x=HasInteractuadoRRSS)) +geom_bar() + theme_minimal()
+```
+
+# 11. TeLLevoaComprar
+```{r}
+df %>%count(TeLlevoaComprar)
+df %>% ggplot(aes(x=TeLlevoaComprar)) +geom_bar() + theme_minimal()
+```
+
+# Modelo de Regresion lineal
+
+```{r}
+# 0. Crear un nuevo dataframe filtrando los valores extremos (outliers)
+df_filtrado <- subset(df, HorasRRSS. < 15 & nRRSS. < 8)
+
+# 1. Crear el modelo de regresión lineal usando solo los datos filtrados
+modelo_original <- lm(df_filtrado$HorasRRSS. ~ df_filtrado$nRRSS.)
+
+# 2. Inicializar el gráfico en blanco para que la cuadrícula quede al fondo
+plot(df_filtrado$nRRSS., df_filtrado$HorasRRSS., 
+     main = "Regresión Lineal: Horas Diarias vs Número de Redes (Filtrado)",
+     xlab = "Número de Redes Sociales (nRRSS)", 
+     ylab = "Horas Diarias (HorasRRSS)", 
+     pch = 19,
+     type = "n")
+
+# 3. Agregar únicamente las líneas horizontales con un 70% de opacidad
+grid(nx = NA, ny = NULL, col = adjustcolor("darkgray", alpha.f = 0.7), lty = "dashed")
+
+# 4. Dibujar los puntos de color celeste sobre la cuadrícula
+points(df_filtrado$nRRSS, df_filtrado$HorasRRSS., pch = 19, col = "skyblue", cex = 1.2)
+
+# 5. Añadir la línea de tendencia de color azul intenso
+abline(modelo_original, col = "blue", lwd = 2)
+```
+
+```{r}
+# 2. Calcular el Coeficiente de Correlación Lineal (r de Pearson)
+correlacion <- cor(df_filtrado$nRRSS., df_filtrado$HorasRRSS.)
+print(paste("Coeficiente de Correlación Lineal (r):", round(correlacion, 4)))
+
+modelo <- lm(df_filtrado$HorasRRSS ~ df_filtrado$nRRSS)
+# 4. Calcular el Coeficiente de Determinación (R²)
+r_cuadrado <- summary(modelo)$r.squared
+print(paste("Coeficiente de Determinación (R²):", round(r_cuadrado, 4)))
+
+
+```
+
+Coeficiente de Correlación Lineal (r): 0.1522Grado de Asociación: Positiva, pero extremadamente débil. Prácticamente no hay asociación entre la cantidad de redes que se usan y las horas invertidas en ellas.Coeficiente de Determinación (R^2): 0.0232 (El 2.32% del tiempo en horas se explica por la cantidad de redes sociales utilizadas).
+
+# Prediccion
+
+```{r}
+# En este ejemplo, vamos a predecir para alguien que usa 3 redes sociales.
+nuevos_datos <- data.frame(nRRSS. = c(3))
+
+# 2. Usar la función predict() con tu modelo creado anteriormente
+prediccion <- predict(modelo, newdata = nuevos_datos)
+
+# 3. Imprimir el resultado en la consola
+print(paste("Predicción: Alguien con 3 redes sociales pasará aprox.", round(prediccion, 2), "horas/día."))
+```
+
+# 2 Modelo de Regresion Lineal
+
+```{r}
+# 1. Filtrar solo a las personas que SÍ contestaron si interactúan o no
+# (Esto elimina las filas vacías para evitar errores)
+df_interaccion <- subset(df, HasInteractuadoRRSS == "Sí" | HasInteractuadoRRSS == "No")
+
+# 2. Transformar la variable a 1 (Sí) y 0 (No)
+df_interaccion$Interaccion_Numerica <- ifelse(df_interaccion$HasInteractuadoRRSS == "Sí", 1, 0)
+
+# 3. Crear el Modelo de Regresión Logística (glm)
+# Usamos family = "binomial" porque la respuesta es binaria (0 o 1)
+modelo_logistico <- glm(Interaccion_Numerica ~ HorasRRSS., 
+                        data = df_interaccion, 
+                        family = "binomial")
+
+# 4. Ver los resultados del modelo
+summary(modelo_logistico)
+
+# 5. Generar un gráfico de la curva logística
+plot(df_interaccion$HorasRRSS., df_interaccion$Interaccion_Numerica, 
+     main = "Probabilidad de Interactuar con Marcas vs Horas Diarias",
+     xlab = "Horas Diarias", 
+     ylab = "Probabilidad de Interactuar (1 = Sí, 0 = No)",
+     pch = 19, col = "skyblue", type = "n")
+
+grid(nx = NA, ny = NULL, col = adjustcolor("darkgray", alpha.f = 0.7), lty = "dashed")
+points(df_interaccion$HorasRRSS., df_interaccion$Interaccion_Numerica, pch = 19, col = "skyblue", cex = 1.2)
+
+# Dibujar la curva S (Curva Logística)
+curve(predict(modelo_logistico, data.frame(HorasRRSS. = x), type = "response"), 
+      add = TRUE, col = "red", lwd = 2)
+```
+# Prediccion Modelo 2
+
+```{r}
+# 1. Crear los datos que queremos predecir (ej: personas que pasan 2, 5 y 10 horas)
+# Recuerda usar el nombre exacto de la variable "HorasRRSS."
+nuevos_datos_log <- data.frame(HorasRRSS. = c(2, 5, 10))
+
+# 2. Hacer la predicción (IMPORTANTE: type = "response")
+probabilidades <- predict(modelo_logistico, newdata = nuevos_datos_log, type = "response")
+
+# 3. Formatear los resultados para verlos como una tabla de porcentajes claros
+resultados_prediccion <- data.frame(
+  Horas_Diarias = nuevos_datos_log$HorasRRSS.,
+  Probabilidad_de_Interactuar = paste0(round(probabilidades * 100, 1), " %")
+)
+
+# 4. Imprimir la tabla en la consola
+print("Predicción: Probabilidad de interactuar con marcas según horas de uso")
+print(resultados_prediccion)
+```
+
+1. Conclusiones preguntas cualitativas
+
+```{r}
+df %>% ggplot(aes(x=ContenidoMotivaCompra)) +geom_bar() + theme_minimal()
+```
+
+a)Lo que mas motiva a la gente en comprar son las promociones y descuento, ademas de las opiniones del resto, esto puede decir que la gente prefiere productos economicos bien clasificados antes que otras variables de medicion.
+
+```{r}
+df %>% ggplot(aes(x=CompraRRSS)) +geom_bar() + theme_minimal()
+```
+
+b) La mayoria de la gente ha comprado en RRSS (al rededor del 90%), esto puede decir que, actualmente la gente se ve influenciada por RRSS para comprar.
+
+```{r}
+df %>% ggplot(aes(x=RRSSinfluyecompra)) +geom_bar() + theme_minimal()
+```
+
+c) Podemos ver que la gente prefiere instagram, esto se podria dar por la masificacion y la popularidad de la aplicacion, esto se puede dar por la migracion digital,
+lo que significa que la RRSS mas utilizada con el tiempo va cambiando, como se vivio en Facebook con Instagram.
+
+2. Preguntas alternativas
+
+```{r}
+df %>% ggplot(aes(x=CuantaComprasUltimo3Mes)) +geom_bar() + theme_minimal()
+```
+
+a) La gente mayoritariamente hace compras de 1 a 3 productos, esto podria decir que, actualmente la gente tiene comprar compulsivas ya que no es algo que
+sea repetitivamente durante el mes.
+
+```{r}
+df %>% ggplot(aes(x=HasInteractuadoRRSS)) +geom_bar() + theme_minimal()
+```
+
+b) La gente mayoritariamente ha interactuado con las publicidades en las RRSS, esto nos puede llevar a pensar en las estrategias de marketing usadas, la gente
+crea sus propios algoritmos de compra.
+
+```{r}
+df %>% ggplot(aes(x=QueProdHasComprado)) +geom_bar() + theme_minimal()
+```
+
+c) Lo que la gente mas compra debido a las RRSS es la Ropa y accesorios, seguido con cosmeticos y cuidado personal, podemos pensar que la digitalizacion
+ha llevado a una persepcion mas rigida o ha un mayor cuidado personal
+
+3. Pregunta Ramificacion
+
+```{r}
+df %>% ggplot(aes(x=CompraRRSS)) +geom_bar() + theme_minimal()
+```
+
+a) La mayoria de gente si se ha visto influenciada por las RRSS en las compras, esto nos da a conocer la masificacion de las RRSS y sobre las desiciones de las personas a la hora hacer compras.
+
+4. Preguntas Likert
+
+```{r}
+df %>% ggplot(aes(x=CofianzaRecomendacionRRSS)) +geom_bar() + theme_minimal()
+```
+
+a) La gente tiene 2 opiniones mayoritarias, que no esta ni acuerdo ni desacuerdo y que esta de acuerdo, esto nos puede llevar a la conclusion que hay dos 
+grupos predominando, los que comprar repetidamente y los que no. 
+
+```{r}
+df %>% ggplot(aes(x=InfluyeRRSSenCompra)) +geom_bar() + theme_minimal()
+```
+
+b) Este sigue un patron similar al de la confianza en comprar por las RRSS, podemos concluir que el nivel de confianza se ve reflejado en la influencia en la compra.
+
+4. Regresion lineal
+
+## Numero de RRSS y uso de horas diarias
+
+a) Demuestra que el tiempo de pantalla es independiente de la cantidad de plataformas. Es decir, una persona con solo 2 redes sociales puede pasar 8 horas inmersa en ellas (alta fidelización), mientras que alguien con 6 redes puede conectarse solo 3 horas al día de manera superficial.
+
+## Horas diarias y probabilidad de interactuar con el post
+
+b) el modelo predictivo arroja una tendencia marginalmente positiva:
+Un usuario con un consumo bajo (2 horas diarias) presenta una probabilidad de interacción del 67.8%.
+Este hallazgo es de alto valor analítico para el estudio, ya que derriba el mito de que "a mayor tiempo en pantalla, mayor engagement automático". La conclusión clave es que el comportamiento del consumidor digital es selectivo: pasar más horas conectado incrementa de forma muy leve la propensión a interactuar, pero no garantiza el vínculo con las marcas.
+
+5. Conclusion del proyecto general
+Tras un análisis exhaustivo de los datos recopilados sobre el uso de redes sociales y su influencia en las decisiones de compra de los usuarios, se han identificado patrones de comportamiento que desmienten suposiciones tradicionales y revelan la verdadera dinámica del consumidor digital.
+Si bien las horas de uso no garantizan ventas, el modelo de regresión logística demostró que un mayor tiempo de navegación sí aumenta ligeramente la probabilidad de interactuar con las marcas (pasando de un 67.8% de probabilidad a las 2 horas, a un 77.4% a las 10 horas). El consumidor que pasa más tiempo conectado es más propenso a dar likes, comentar o guardar publicaciones, pero esta interacción es solo una fase de descubrimiento, no una garantía de conversión económica.
+
+
+
+
